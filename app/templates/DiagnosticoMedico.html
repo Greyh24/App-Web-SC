@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario de Ingreso de Datos del Paciente</title>
+    <link rel="stylesheet" href="/static/estilos5.css"> 
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        function obtenerNombreUsuario() {
+            return "{{ nombre_usuario }}"; 
+        }
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const userText = document.getElementById("user-text");
+            userText.textContent = obtenerNombreUsuario();
+            
+            const menu = document.getElementById("menu");
+            const menuDropdown = document.getElementById("menu-dropdown");
+            menu.addEventListener("mouseover", function() {
+                menuDropdown.style.display = "block";
+            });
+            menu.addEventListener("mouseout", function() {
+                menuDropdown.style.display = "none";
+            });
+        });        
+    </script>    
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const inputBuscar = document.querySelector("#buscar_hc");
+            const filasTabla = document.querySelectorAll("tbody tr");
+            function handleBusqueda() {
+                const valorBusqueda = inputBuscar.value.trim().toLowerCase();
+                filasTabla.forEach(function(fila) {
+                    const datosFila = fila.textContent.trim().toLowerCase();
+                    if (datosFila.includes(valorBusqueda)) {
+                        fila.style.display = "";
+                    } else {
+                        fila.style.display = "none";
+                    }
+                });
+            }
+            inputBuscar.addEventListener("input", function() {
+                handleBusqueda();
+            });
+        });       
+    </script>          
+</head>
+<body>
+    <div class="menu-bar">
+        <ul>
+            <li id="menu"><a>Menú</a>
+                <ul id="menu-dropdown">
+                    <li class="menu-item"><a href="/cerrar_sesion">Cerrar Sesión</a></li>
+                </ul>
+            </li>
+        </ul>
+        <a href="/formulario" id="medico-link" class="menu-icon">
+            <img src="/static/images/formulario-de-contacto.png" alt="Formulario de Diagnostico Médico">
+        </a>
+        <span id="user-text">{{ nombre_usuario }}</span>
+    </div>  
+    <div id="table-container">
+        <h2>Datos de Diagnostico</h2>
+        <input class="buscar_I" type="text" id="buscar_hc" name="buscar_hc" placeholder="Ingrese dato de Búsqueda">
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Ficha</th>
+                <th>Historia</th>
+                <th>Médico</th>
+                <th>Paciente</th>
+                <th>Edad</th>
+                <th>Género</th>
+                <th>Dirección</th>
+                <th>Distrito</th>
+                <th>Responsable</th>
+                <th>Modo Ingreso</th>
+                <th>DNI</th>
+                <th>Tipo de Seguro</th>
+                <th>Teléfono</th>
+                <th>Fecha</th>
+                <th>Hora</th>
+                <th>Especialidad</th>
+                <th>Prioridad de Daño</th>
+                <th>Tipo de Accidente</th>
+                <th>Tiempo Enfermedad</th>
+                <th>Motivo Consulta</th>
+                <th>Antecedentes Personales</th>
+                <th>Examen Clínico</th>
+                <th>Presión Arterial</th>
+                <th>Frecuencia Cardiaca</th>
+                <th>Frecuencia Respiratoria</th>
+                <th>Temperatura</th>
+                <th>SO</th>
+                <th>Peso</th>
+                <th>Talla</th>
+                <th>Examen Preferencial</th>
+                <th>Diagnóstico</th>
+                <th>Código CIE-10</th>
+                <th>Plan Tratamiento</th>
+                <th>Hidratación</th>
+                <th>Examenes Auxiliares</th>
+                <th>Tratamiento</th>
+                <th>Procedimientos</th>
+                <th>Indicaciones</th>
+                <th>Observaciones</th>
+                <th>Destino</th>
+                <th>Firma Médico</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for Diagnosticos in Diagnosticos %}
+            <tr>
+                <td>{{ Diagnosticos.ficha }}</td>
+                <td>{{ Diagnosticos.historia }}</td>
+                <td>{{ Diagnosticos.medico }}</td>
+                <td>{{ Diagnosticos.paciente }}</td>
+                <td>{{ Diagnosticos.edad }}</td>
+                <td>{{ Diagnosticos.genero }}</td>
+                <td>{{ Diagnosticos.direccion }}</td>
+                <td>{{ Diagnosticos.distrito }}</td>
+                <td>{{ Diagnosticos.responsable }}</td>
+                <td>{{ Diagnosticos.modo_ingreso }}</td>
+                <td>{{ Diagnosticos.dni }}</td>
+                <td>{{ Diagnosticos.tipo_seguro }}</td>
+                <td>{{ Diagnosticos.telefono }}</td>
+                <td>{{ Diagnosticos.fecha }}</td>
+                <td>{{ Diagnosticos.hora }}</td>
+                <td>{{ Diagnosticos.especialidad }}</td>
+                <td>{{ Diagnosticos.prioridad_dano }}</td>
+                <td>{{ Diagnosticos.tipo_accidente }}</td>
+                <td>{{ Diagnosticos.tiempo_enfermedad }}</td>
+                <td>{{ Diagnosticos.motivo_consulta }}</td>
+                <td>{{ Diagnosticos.antecedentes_personales }}</td>
+                <td>{{ Diagnosticos.examen_clinico }}</td>
+                <td>{{ Diagnosticos.presion_arterial }}</td>
+                <td>{{ Diagnosticos.frecuencia_cardiaca }}</td>
+                <td>{{ Diagnosticos.frecuencia_respiratoria }}</td>
+                <td>{{ Diagnosticos.temperatura }}</td>
+                <td>{{ Diagnosticos.so }}</td>
+                <td>{{ Diagnosticos.peso }}</td>
+                <td>{{ Diagnosticos.talla }}</td>
+                <td>{{ Diagnosticos.examen_preferencial }}</td>
+                <td>{{ Diagnosticos.diagnostico }}</td>
+                <td>{{ Diagnosticos.codigo_cie10 }}</td>
+                <td>{{ Diagnosticos.plan_tratamiento }}</td>
+                <td>{{ Diagnosticos.hidratacion }}</td>
+                <td>{{ Diagnosticos.examenes_auxiliares }}</td>
+                <td>{{ Diagnosticos.tratamiento }}</td>
+                <td>{{ Diagnosticos.procedimientos }}</td>
+                <td>{{ Diagnosticos.indicaciones }}</td>
+                <td>{{ Diagnosticos.observaciones }}</td>
+                <td>{{ Diagnosticos.destino }}</td>
+                <td>{{ Diagnosticos.firma_medico }}</td>                
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - Ingreso de Datos de Pacientes</title>
+    <link rel="stylesheet" href="/static/estilos4.css"> 
+     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        function obtenerNombreUsuario() {
+            return "{{ nombre_usuario }}"; 
+        }
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const menu = document.getElementById("menu");
+            const menuDropdown = document.getElementById("menu-dropdown");
+            menu.addEventListener("mouseover", function() {
+                menuDropdown.style.display = "block";
+            });
+            menu.addEventListener("mouseout", function() {
+                menuDropdown.style.display = "none";
+            });
+        });        
+    </script>    
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const inputBuscar = document.querySelector("#buscar_hc");
+            const filasTabla = document.querySelectorAll("tbody tr");
+            function handleBusqueda() {
+                const valorBusqueda = inputBuscar.value.trim().toLowerCase();
+                filasTabla.forEach(function(fila) {
+                    const datosFila = fila.textContent.trim().toLowerCase();
+                    if (datosFila.includes(valorBusqueda)) {
+                        fila.style.display = "";
+                    } else {
+                        fila.style.display = "none";
+                    }
+                });
+            }
+            inputBuscar.addEventListener("input", function() {
+                handleBusqueda();
+            });
+        });       
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const filasTabla = document.querySelectorAll("tbody tr");
+            filasTabla.forEach(fila => {
+                fila.addEventListener('click', function() {
+                    filasTabla.forEach(f => f.classList.remove('selected')); 
+                    fila.classList.add('selected'); 
+                });
+            });
+        });
+    </script> 
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const pacienteRows = document.querySelectorAll('.fila-adulto, .fila-nino');
+            let selectedPacienteData = {};
+            pacienteRows.forEach(row => {
+                row.addEventListener('click', function() {
+                    const isAdulto = this.classList.contains('fila-adulto');
+                    if (isAdulto) {
+                        selectedPacienteData = {
+                            historia: this.cells[0].innerText,
+                            fecha: this.cells[1].innerText,
+                            edad: this.cells[2].innerText,
+                            genero: this.cells[3].innerText,
+                            nombre: this.cells[4].innerText,
+                            apellido: this.cells[5].innerText,
+                            fechaNacimiento: this.cells[6].innerText,
+                            dni: this.cells[7].innerText,
+                            telefono: this.cells[8].innerText
+                        };
+                    } else {
+                        selectedPacienteData = {
+                            historiaClinica: this.cells[0].innerText,
+                            medico: this.cells[1].innerText,
+                            especialidad: this.cells[2].innerText,
+                            fechaAtencion: this.cells[3].innerText,
+                            horaAtencion: this.cells[4].innerText,
+                            paciente: this.cells[5].innerText,
+                            dni: this.cells[6].innerText,
+                            genero: this.cells[7].innerText,
+                            edad: this.cells[8].innerText,
+                            fechaNacimiento: this.cells[9].innerText,
+                            grupoSanguineo: this.cells[10].innerText,
+                            rh: this.cells[11].innerText,
+                            direccion: this.cells[12].innerText,
+                            ocupacion: this.cells[13].innerText,
+                            nombrePadre: this.cells[14].innerText,
+                            dniPadre: this.cells[15].innerText,
+                            telefonoPadre: this.cells[16].innerText,
+                            nombreMadre: this.cells[17].innerText,
+                            dniMadre: this.cells[18].innerText,
+                            telefonoMadre: this.cells[19].innerText,
+                            datosApoderado: this.cells[20].innerText,
+                            dniApoderado: this.cells[21].innerText,
+                            telefonoApoderado: this.cells[22].innerText,
+                            vinculoConMenor: this.cells[23].innerText,
+                            esquemaVacunas: this.cells[24].innerText,
+                            otrasVacunas: this.cells[25].innerText,
+                            antecedentesPersonales: this.cells[26].innerText,
+                            antecedentesFamiliares: this.cells[27].innerText,
+                            ramAlergias: this.cells[28].innerText,
+                            motivoConsulta: this.cells[29].innerText,
+                            formaInicio: this.cells[30].innerText,
+                            tiempoEnfermedad: this.cells[31].innerText,
+                            signosSintomas: this.cells[32].innerText,
+                            frecuenciaCardiaca: this.cells[33].innerText,
+                            frecuenciaRespiratoria: this.cells[34].innerText,
+                            presionArterial: this.cells[35].innerText,
+                            temperatura: this.cells[36].innerText,
+                            peso: this.cells[37].innerText,
+                            talla: this.cells[38].innerText
+                        };
+                    }
+                });
+            });
+            const botonBuscar = document.getElementById('boton_buscar');
+            botonBuscar.addEventListener('click', function() {
+                fetch('/enviar_datos', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(selectedPacienteData)
+                }).then(response => {
+                    if (response.ok) {
+                        window.location.href = '/formulario';
+                    }
+                });
+            });
+        });
+    </script>   
+</head>
+<body>
+    <div class="menu-bar">
+        <ul>
+            <li id="menu"><a>Menú</a>
+                <ul id="menu-dropdown">
+                    <li class="menu-item"><a href="/cerrar_sesion">Cerrar Sesión</a></li>
+                </ul>
+            </li>
+        </ul>
+        <span id="user-text">{{ nombre_usuario }}</span>
+    </div>      
+    <div id="table-container">
+        <h1>Seleccionar Tipo de Paciente</h1>
+        <div class="seleccion">
+            <a class="adultos" href="{{ url_for('pagina_medico', tipo='adultos') }}">Pacientes Adultos</a>
+            <a class="ninos" href="{{ url_for('pagina_medico', tipo='ninos') }}">Pacientes Niños</a>
+        </div>
+        <h2>Datos de Pacientes</h2>
+        <div class="busqueda-container">
+            <input class="buscar_I" type="text" id="buscar_hc" name="buscar_hc" placeholder="Ingrese dato de Búsqueda">
+            <button class="Rellenar" id="boton_buscar">Rellenar datos en el formulario</button>
+
+        </div>
+        <!-- Tabla de Adultos -->
+        <table class="tablaAdultos" style="{{ 'display: block;' if tipo == 'adultos' else 'display: none;' }}">
+            <thead>
+                <tr>
+                    <th>Historia Clínica</th>
+                    <th>Fecha</th>
+                    <th>Edad</th>
+                    <th>Genero</th>
+                    <th>Nombre</th>
+                    <th>Apellido</th>
+                    <th>Fecha de Nacimiento</th>
+                    <th>DNI</th>
+                    <th>Teléfono</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for paciente in pacientes|reverse %}
+                <tr class="fila-adulto {{ 'hombre' if paciente.genero == 'Masculino' else 'mujer' }}">
+                    <td>{{ paciente.historia_clinica }}</td>
+                    <td>{{ paciente.fecha }}</td>
+                    <td>{{ paciente.edad }}</td>
+                    <td>{{ paciente.genero }}</td>
+                    <td>{{ paciente.nombre }}</td>
+                    <td>{{ paciente.apellido }}</td>
+                    <td>{{ paciente.fecha_nacimiento }}</td>
+                    <td>{{ paciente.dni }}</td>
+                    <td>{{ paciente.telefono }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>            
+        </table> 
+
+        <!-- Tabla de Niños -->
+        <table class="tablaNiños" style="{{ 'display: block;' if tipo == 'ninos' else 'display: none;' }}">
+            <thead>
+                <tr>
+                    <th>Historia Clínica</th>
+                    <th>Médico</th>
+                    <th>Especialidad</th>
+                    <th>Fecha de Atención</th>
+                    <th>Hora de Atención</th>
+                    <th>Paciente</th>
+                    <th>DNI</th>
+                    <th>Genero</th>
+                    <th>Edad</th>
+                    <th>Fecha de Nacimiento</th>
+                    <th>Grupo Sanguíneo</th>
+                    <th>Rh</th>
+                    <th>Dirección</th>
+                    <th>Ocupación</th>
+                    <th>Nombre del Padre</th>
+                    <th>DNI del Padre</th>
+                    <th>Teléfono del Padre</th>
+                    <th>Nombre de la Madre</th>
+                    <th>DNI de la Madre</th>
+                    <th>Teléfono de la Madre</th>
+                    <th>Datos del Apoderado</th>
+                    <th>DNI del Apoderado</th>
+                    <th>Teléfono del Apoderado</th>
+                    <th>Vínculo con el Menor</th>
+                    <th>Esquema de Vacunas</th>
+                    <th>Otras Vacunas</th>
+                    <th>Antecedentes Personales</th>
+                    <th>Antecedentes Familiares</th>
+                    <th>RAM/Alergias</th>
+                    <th>Motivo de la Consulta</th>
+                    <th>Forma de Inicio</th>
+                    <th>Tiempo de Enfermedad</th>
+                    <th>Signos y Síntomas Principales</th>
+                    <th>Frecuencia Cardíaca</th>
+                    <th>Frecuencia Respiratoria</th>
+                    <th>Presión Arterial</th>
+                    <th>Temperatura</th>
+                    <th>Peso</th>
+                    <th>Talla</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for paciente in pacientes %}
+                <tr class="fila-nino {{ 'hombre' if paciente.genero == 'Masculino' else 'mujer' }}">
+                    <td>{{ paciente.historia_clinica }}</td>
+                    <td>{{ paciente.medico }}</td>
+                    <td>{{ paciente.especialidad }}</td>
+                    <td>{{ paciente.fecha_atencion }}</td>
+                    <td>{{ paciente.hora_atencion }}</td>
+                    <td>{{ paciente.paciente }}</td>
+                    <td>{{ paciente.dni }}</td>
+                    <td>{{ paciente.genero }}</td>
+                    <td>{{ paciente.edad }}</td>
+                    <td>{{ paciente.fecha_nacimiento }}</td>
+                    <td>{{ paciente.grupo_sanguineo }}</td>
+                    <td>{{ paciente.rh }}</td>
+                    <td>{{ paciente.direccion }}</td>
+                    <td>{{ paciente.ocupacion }}</td>
+                    <td>{{ paciente.nombre_padre }}</td>
+                    <td>{{ paciente.dni_padre }}</td>
+                    <td>{{ paciente.telefono_padre }}</td>
+                    <td>{{ paciente.nombre_madre }}</td>
+                    <td>{{ paciente.dni_madre }}</td>
+                    <td>{{ paciente.telefono_madre }}</td>
+                    <td>{{ paciente.datos_apoderado }}</td>
+                    <td>{{ paciente.dni_apoderado }}</td>
+                    <td>{{ paciente.telefono_apoderado }}</td>
+                    <td>{{ paciente.vinculo }}</td>
+                    <td>{{ paciente.esquema_vacunas }}</td>
+                    <td>{{ paciente.otros_vacunas }}</td>
+                    <td>{{ paciente.antecedentes_personales }}</td>
+                    <td>{{ paciente.antecedentes_familiares }}</td>
+                    <td>{{ paciente.ram_alergias }}</td>
+                    <td>{{ paciente.motivo_consulta }}</td>
+                    <td>{{ paciente.forma_inicio }}</td>
+                    <td>{{ paciente.tiempo_enfermedad }}</td>
+                    <td>{{ paciente.signos_sintomas }}</td>
+                    <td>{{ paciente.frecuencia_cardiaca }}</td>
+                    <td>{{ paciente.frecuencia_respiratoria }}</td>
+                    <td>{{ paciente.presion_arterial }}</td>
+                    <td>{{ paciente.temperatura }}</td>
+                    <td>{{ paciente.peso }}</td>
+                    <td>{{ paciente.talla }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>        
+        </table>
+    </div>
+</body>
+</html>

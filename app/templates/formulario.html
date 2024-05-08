@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario de Ingreso de Datos del Paciente</title>
+    <link rel="stylesheet" href="/static/estilos4.css"> 
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.3.3/html2canvas.min.js"></script>
+    <script>//optener nombre del usuario
+        function obtenerNombreUsuario() {
+            return "{{ nombre_usuario }}"; 
+        }
+    </script>
+    <script>//menu desplegable
+        document.addEventListener("DOMContentLoaded", function() {
+            const userText = document.getElementById("user-text");
+            userText.textContent = obtenerNombreUsuario();
+            const menu = document.getElementById("menu");
+            const menuDropdown = document.getElementById("menu-dropdown");
+            menu.addEventListener("mouseover", function() {
+                menuDropdown.style.display = "block";
+            });
+            menu.addEventListener("mouseout", function() {
+                menuDropdown.style.display = "none";
+            });
+        });        
+    </script>    
+    <script>//obtener datos de la base de datos de registros del pacienntes
+        document.addEventListener("DOMContentLoaded", function() {
+            const datos = JSON.parse(localStorage.getItem("datosFormulario"));
+            if (datos) {
+                Object.keys(datos).forEach(clave => {
+                    const input = document.querySelector(`[name="${clave}"]`);
+                    if (input) {
+                        input.value = datos[clave];
+                    }
+                });
+            }
+        });
+    </script>
+    <script>//muestra la imagen de la firma cargada
+        document.addEventListener("DOMContentLoaded", function() {
+            const inputFirmaMedico = document.getElementById('inputFirmaMedico');
+            const previewFirmaMedico = document.getElementById('previewFirmaMedico');
+            inputFirmaMedico.addEventListener('change', function(event) {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        previewFirmaMedico.src = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        });
+    </script>     
+    <script>//mostrar input para opcion otros
+        document.addEventListener("DOMContentLoaded", function() {
+            function toggleInput(selectElement, inputElement) {
+                selectElement.addEventListener('change', function() {
+                    if (this.value === 'otros') {
+                        inputElement.style.display = 'block';
+                    } else {
+                        inputElement.style.display = 'none';
+                        inputElement.value = ''; 
+                    }
+                });
+                if (selectElement.value === 'otros') {
+                    inputElement.style.display = 'block';
+                } else {
+                    inputElement.style.display = 'none';
+                    inputElement.value = '';  
+                }
+            }
+            const especialidadSelect = document.querySelector('[name="especialidad"]');
+            const otroTipoEspecialidadInput = document.getElementById('inputOtroTipoEspecialidad');
+            const tipoAccidenteSelect = document.querySelector('[name="tipo_accidente"]');
+            const otroTipoAccidenteInput = document.getElementById('inputOtroTipoAccidente');
+            const examenesAuxiliaresSelect = document.querySelector('[name="examenes_auxiliares"]');
+            const otroExamenAuxiliarInput = document.getElementById('inputOtroExamenAuxiliar');
+            const destinoSelect = document.querySelector('[name="destino"]');
+            const otroDestinoInput = document.getElementById('inputOtroDestino');
+            toggleInput(especialidadSelect, otroTipoEspecialidadInput);
+            toggleInput(tipoAccidenteSelect, otroTipoAccidenteInput);
+            toggleInput(examenesAuxiliaresSelect, otroExamenAuxiliarInput);
+            toggleInput(destinoSelect, otroDestinoInput);
+        });
+    </script> 
+    <script>//redirige a diagnostico bd
+        function verRegistros() {
+            window.location.href = '/diagnostico_medico';
+        }
+    </script> 
+    <script>//maneja la carga de las imagenes y la limpieza de los campos
+        $(document).ready(function() {
+            $('#previewFirmaMedico').show();
+            $('#previewExamenesAdicionales').show();
+            $('#btnLimpiarCampos').click(function() {
+                $('#datosPaciente input, #datosPaciente select, #datosPaciente textarea').val('');
+                $('#datosPaciente select').each(function() {
+                    this.selectedIndex = 0;
+                });
+                $('#previewFirmaMedico').removeAttr('src').hide();
+                $('#previewExamenesAdicionales').empty().hide(); // Limpiar aquí para resetear completamente al presionar el botón Limpiar
+                $('#especialidad-otros').val('').hide();
+            });
+            $('#inputFirmaMedico').change(function() {
+                var file = this.files[0];
+                if (file) {
+                    var reader = new FileReader();
+                    reader.onload = function(e) {
+                        $('#previewFirmaMedico').attr('src', e.target.result).show();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            $('#inputExamenesAdicionales').change(function() {
+                var files = this.files;
+                var container = $('#previewExamenesAdicionales');
+                if (files) {
+                    Array.from(files).forEach(file => {
+                        var reader = new FileReader();
+                        reader.onload = function(e) {
+                            var img = $('<img>').attr('src', e.target.result).css({
+                                width: '100px',
+                                height: '100px'
+                            });
+                            container.append(img);
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                    container.show();
+                }
+            });
+        });        
+    </script> 
+    <script>//mostrar y capturar en una imagen la receta medica
+        function crearVistaPrevia() {
+            const data = {
+            ficha: document.querySelector('[name="ficha"]').value,
+            historia: document.querySelector('[name="historia"]').value,
+            medico: document.querySelector('[name="medico"]').value,
+            paciente: document.querySelector('[name="paciente"]').value,
+            fecha: document.querySelector('[name="fecha"]').value,
+            hora: document.querySelector('[name="hora"]').value,
+            diagnostico: document.querySelector('[name="diagnostico"]').value,
+            tratamiento: document.querySelector('[name="tratamiento"]').value,
+            indicaciones: document.querySelector('[name="indicaciones"]').value,
+            observaciones: document.querySelector('[name="observaciones"]').value
+        };
+        const vistaPrevia = document.getElementById('vistaPrevia');
+        vistaPrevia.innerHTML = `
+            <div class="modal-content">
+                <p>Ficha: ${data.ficha}</p>
+                <p>Historia: ${data.historia}</p>
+                <p>Medico: ${data.medico}</p>
+                <p>Paciente: ${data.paciente}</p>
+                <p>Fecha: ${data.fecha}</p>
+                <p>Hora: ${data.hora}</p>
+                <p>Diagnóstico: ${data.diagnostico}</p>
+                <p>Tratamiento: ${data.tratamiento}</p>
+                <p>Indicaciones: ${data.indicaciones}</p>
+                <p>Observaciones: ${data.observaciones}</p>
+                <div class="row">
+                    <label for="inputFirmaMedico">Firma del médico responsable: <input class="FirM" type="file" name="firma_medico" id="inputFirmaMedico" onchange="cargarFirma(this)"></label>
+                    <img id="previewFirmaMedico" src="static/images/firma.png" alt="Firma Médico" style="display:block;">
+                </div>
+                <button class="crearDD" type="button" onclick="capturarComoImagen()">Capturar como Imagen</button>
+                <button class="crearDD" type="button" onclick="cerrarVistaPrevia()">Cerrar</button>
+            </div>
+        `;
+        vistaPrevia.style.display = 'flex';
+        }
+        function cargarFirma(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('previewFirmaMedico').src = e.target.result;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+        function cerrarVistaPrevia() {
+            document.getElementById('vistaPrevia').style.display = 'none';
+        }
+        function capturarComoImagen() {
+            html2canvas(document.getElementById("vistaPrevia")).then(canvas => {
+                let a = document.createElement('a');
+                a.href = canvas.toDataURL("image/png");
+                a.download = 'diagnostico.png';
+                document.body.appendChild(a); 
+                a.click();
+                document.body.removeChild(a); 
+            });
+        }
+    </script>              
+</head>
+<body>
+    <div class="menu-bar">
+        <ul>
+            <li id="menu"><a>Menú</a>
+                <ul id="menu-dropdown">
+                    <li class="menu-item"><a href="/cerrar_sesion">Cerrar Sesión</a></li>
+                </ul>
+            </li>
+        </ul>
+        <li>
+            <button class="crearD" type="button" onclick="crearVistaPrevia()">Crear Receta Medica</button>
+            <div id="vistaPrevia" class="modal" style="display: none;"></div>
+        </li>
+        <a href="/medico" id="medico-link" class="menu-icon">
+            <img src="/static/images/busqueda-de-datos.png" alt="Búsqueda de Médicos">
+        </a>
+        <span id="user-text">{{ nombre_usuario }}</span>
+    </div>      
+    <form class="form-container" id="datosPaciente" method="POST" action="/guardar_diagnostico" enctype="multipart/form-data">
+        <h2>Diagnóstico Médico:</h2>
+        <div class="row">
+            <label>Ficha: <input type="text" name="ficha" value="{{ data.ficha }}" required></label>
+        </div>
+        <div class="row">
+            <label>Historia: <input type="text" name="historia" value="{{ data.historia }} {{ data.historiaClinica }}" required></label>
+            <label>Medico: <input type="text" name="medico" value="{{ data.medico }}" required></label>
+        </div>
+        <hr>
+        <div class="row">
+            <label>Paciente: <input type="text" name="paciente" value="{{ data.nombre }} {{ data.apellido }} {{ data.paciente }}" required></label>
+            <label>Edad: <input type="number" name="edad" value="{{ data.edad }}" required></label>
+            <label>Genero: <input type="text" name="genero" value="{{ data.genero }}" ></label>
+        </div>
+        <div class="row">
+            <label>Dirección: <input type="text" name="direccion" value="{{ data.direccion }}"></label>
+            <label>Distrito: <input type="text" name="distrito" value="{{ data.distrito }}"></label>
+            <label>Responsable: <input type="text" name="responsable" value="{{ data.responsable }}"></label>
+        </div>
+        <div class="row">
+            <label>Modo de Ingreso: <input type="text" name="modo_ingreso" value="{{ data.modo_ingreso }}"></label>
+            <label>DNI: <input type="text" name="dni" value="{{ data.dni }}" required></label>
+            <label>Tipo Seg: <input type="text" name="tipo_seg" value="{{ data.tipo_seg }}"></label>
+        </div>
+        <div class="row">
+            <label>Telefono: <input type="tel" name="telefono" value="{{ data.telefono }}"></label>
+            <label>Fecha: <input type="text" name="fecha" value="{{ data.fecha }} {{ data.fechaAtencion }}" required></label>
+            <label>Hora: <input type="time" name="hora" value="{{ data.horaAtencion }}" required></label>
+        </div>
+        <hr>
+        <div class="row">
+            <label>Especialidad:
+                <select name="especialidad" id="especialidad-select">
+                    <option value="medicina" {% if data.especialidad_estandar == 'medicina' %}selected{% endif %}>Medicina</option>
+                    <option value="pediatria" {% if data.especialidad_estandar == 'pediatria' %}selected{% endif %}>Pediatría</option>
+                    <option value="cirugia" {% if data.especialidad_estandar == 'cirugia' %}selected{% endif %}>Cirugía</option>
+                    <option value="gineco_obs" {% if data.especialidad_estandar == 'gineco_obs' %}selected{% endif %}>Gineco OBS</option>
+                    <option value="otros" {% if data.especialidad_estandar == 'otros' %}selected{% endif %}>Otros</option>
+                </select>
+                <input type="text" name="especialidad_otros" id="especialidad-otros" style="{% if data.especialidad_estandar != 'otros' %}display:none;{% endif %}" value="{% if data.especialidad_estandar == 'otros' %}{{ data.especialidad }}{% endif %}">
+            </label>                     
+            <input type="text" id="inputOtroTipoEspecialidad" name="otro_tipo_especialidad" placeholder="Especifique otro tipo de especialidad">
+            <label>Prioridad de Daño:
+                <select name="prioridad_dano">
+                    <option value="prioridad_i" {% if data.prioridad_dano == 'prioridad_i' %}selected{% endif %}>Prioridad I</option>
+                    <option value="prioridad_ii" {% if data.prioridad_dano == 'prioridad_ii' %}selected{% endif %}>Prioridad II</option>
+                    <option value="prioridad_iii" {% if data.prioridad_dano == 'prioridad_iii' %}selected{% endif %}>Prioridad III</option>
+                    <option value="prioridad_iv" {% if data.prioridad_dano == 'prioridad_iv' %}selected{% endif %}>Prioridad IV</option>
+                </select>
+            </label>
+            <label>Tipo de Accidente:
+                <select name="tipo_accidente">
+                    <option value="accidente_transito" {% if data.tipo_accidente == 'accidente_transito' %}selected{% endif %}>Accidente de Transito</option>
+                    <option value="atropello" {% if data.tipo_accidente == 'atropello' %}selected{% endif %}>Atropello</option>
+                    <option value="choque" {% if data.tipo_accidente == 'choque' %}selected{% endif %}>Choque</option>
+                    <option value="despiste" {% if data.tipo_accidente == 'despiste' %}selected{% endif %}>Despiste</option>
+                    <option value="otros" {% if data.tipo_accidente == 'otros' %}selected{% endif %}>Otros</option>
+                </select>
+            </label>
+            <input type="text" id="inputOtroTipoAccidente" name="otro_tipo_accidente" placeholder="Especifique otro tipo">
+        </div>
+        <div class="row">
+            <label>Tiempo de Enfermedad: <input type="text" name="tiempo_enfermedad" value="{{ data.tiempo_enfermedad }}"></label>
+            <label>Motivo de Consulta: <input type="text" name="motivo_consulta" value="{{ data.motivo_consulta }}"></label>
+            <label>Antecedentes: <input type="text" name="antecedentesPersonales" value="{{ data.antecedentesPersonales }}"></label>
+        </div>
+        <div class="row">
+            <label>Examen Clínico: <input type="text" name="examen_clinico" value="{{ data.examen_clinico }}"></label>
+        </div>
+        <div class="row">
+            <label>Presión Arterial: <input type="text" name="presionArterial" value="{{ data.presionArterial }}"></label>
+            <label>Frecuencia Cardíaca: <input type="text" name="frecuenciaCardiaca" value="{{ data.frecuenciaCardiaca }}"></label>
+            <label>Frecuencia Respiratoria: <input type="text" name="frecuenciaRespiratoria" value="{{ data.frecuenciaRespiratoria }}"></label>
+        </div>  
+        <div class="row">
+            <label>temperatura: <input type="text" name="temperatura" value="{{ data.temperatura }}"></label>
+            <label>SO: <input type="text" name="so" value="{{ data.so }}"></label>
+            <label>Peso: <input type="text" name="peso" value="{{ data.peso }}"></label>
+            <label>Talla: <input type="text" name="talla" value="{{ data.talla }}"></label>   
+        </div>
+        <div class="row">
+            <label>Examen Preferencial: <input type="text" name="examen_preferencial" value="{{ data.examen_preferencial }}"></label>
+            <label>Diagnóstico: <input type="text" name="diagnostico" value="{{ data.diagnostico }}"></label>
+            <label>COD. CIE 10: <input type="text" name="cod_cie_10" value="{{ data.cod_cie_10 }}"></label>
+        </div>
+        <hr>
+        <div class="row">
+            <label>Plan de Tratamiento: <input type="text" name="plan_tratamiento" value="{{ data.plan_tratamiento }}"></label>
+            <label>Hidratación:
+                <select name="hidratacion">
+                    <option value="accidente_transito" {% if data.hidratacion == 'si' %}selected{% endif %}>Si</option>
+                    <option value="atropello" {% if data.hidratacion == 'no' %}selected{% endif %}>No</option>
+                </select>
+            </label>
+        </div>  
+        <div class="row">
+            <label>Exámenes Auxiliares:
+                <select name="examenes_auxiliares">
+                    <option value="laboratorio" {% if data.examenes_auxiliares == 'laboratorio' %}selected{% endif %}>Laboratorio</option>
+                    <option value="radiologia" {% if data.examenes_auxiliares == 'radiologia' %}selected{% endif %}>Radiología</option>
+                    <option value="ecografia" {% if data.examenes_auxiliares == 'ecografia' %}selected{% endif %}>Ecografía</option>
+                    <option value="otros" {% if data.examenes_auxiliares == 'Otros' %}selected{% endif %}>Otros</option>
+                </select>
+            </label>
+        <input type="text" id="inputOtroExamenAuxiliar" name="otro_examen_auxiliar" placeholder="Especifique otro examen">
+        <label>Tratamiento: <textarea name="tratamiento" value="{{ data.tratamiento}}"></textarea></label>
+        </div>  
+        <hr>
+        <div class="row">
+        <label>Procedimientos: <textarea name="procedimientos" value="{{ data.procedimientos}}"></textarea></label>
+        </div>
+        <div class="row">
+        <label>Indicaciones: <textarea name="indicaciones" value="{{ data.indicaciones}}"></textarea></label>
+        </div>
+        <div class="row">
+        <label>Observaciones: <textarea name="observaciones" value="{{ data.observaciones}}"></textarea></label>
+        </div>
+        <hr>
+        <div class="row">
+            <label>Destino:
+                <select name="destino">
+                    <option value="alta" {% if data.destino == 'alta' %}selected{% endif %}>Alta</option>
+                    <option value="observacion" {% if data.destino == 'observacion' %}selected{% endif %}>Observación</option>
+                    <option value="unidad_paciente_critico" {% if data.destino == 'unidad_paciente_critico' %}selected{% endif %}>Unidad Paciente Crítico</option>
+                    <option value="hospitalizacion" {% if data.destino == 'hospitalizacion' %}selected{% endif %}>Hospitalización</option>
+                    <option value="centro_obstetratico" {% if data.destino == 'centro_obstetratico' %}selected{% endif %}>Centro Obstetrático</option>
+                    <option value="centro_quirurgico" {% if data.destino == 'centro_quirurgico' %}selected{% endif %}>Centro Quirúrgico</option>
+                    <option value="referencia_transferencia" {% if data.destino == 'referencia_transferencia' %}selected{% endif %}>Referencia / Transferencia</option>
+                    <option value="otros" {% if data.destino == 'Otros' %}selected{% endif %}>Otros</option>
+                </select>
+            </label>
+        <input type="text" id="inputOtroDestino" name="otro_destino" placeholder="Especifique otro destino">
+        </div>
+        <div class="row">
+            <label>Firma del médico responsable: <input class="FirM" type="file" name="firma_medico" id="inputFirmaMedico"></label>
+            <img id="previewFirmaMedico" src="static/images/firma.png" alt="Firma Médico" style="display:block; flex-wrap: wrap; gap:2px;">
+        </div>
+        <div class="row">
+            <label>Exámenes Adicionales: <input class="ExaA" type="file" name="examenes_adicionales[]" id="inputExamenesAdicionales" multiple></label>
+            <div id="previewExamenesAdicionales" style="display: flex; flex-wrap: wrap; gap: 9px;"></div>
+        </div>
+        <div class="row">
+            <button class="guardarD" type="submit" id="btnEnviarFormulario">Guardar Diagnóstico</button>
+            <button class="guardarD generar-doc" type="button" id="btnGenerarDocWord">Guardar en Word</button>
+        </div>
+        <div class="row">
+            <button class="limpiarD" type="button" id="btnLimpiarCampos">Limpiar campos</button>
+            <button class="verD" type="button" onclick="verRegistros()">Registros de los diagnósticos</button>
+        </div>
+    </form> 
+    <script>// Agrega un evento de clic al botón para generar el documento en Word
+        document.getElementById('btnGenerarDocWord').addEventListener('click', function() {
+            const formData = new FormData(document.getElementById('datosPaciente'));
+            
+            fetch('/generar_doc_word', {
+                method: 'POST',
+                body: formData  
+            })
+            .then(response => {
+                if (response.ok) {
+                    response.blob().then(blob => {
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = 'diagnostico_medico.docx';
+                        document.body.appendChild(a);
+                        a.click();
+                        window.URL.revokeObjectURL(url);
+                    });
+                } else {
+                    alert('Ocurrió un error al generar el documento.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Ocurrió un error al generar el documento.');
+            });
+        });
+    </script>
+</body>
+</html>

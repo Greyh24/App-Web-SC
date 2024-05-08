@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - Ingreso de Datos de Pacientes</title>
+    <link rel="stylesheet" href="/static/estilos2.css"> 
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        // Función para obtener el nombre de usuario de la sesión
+        function obtenerNombreUsuario() {
+            // Devolver el nombre de usuario almacenado en la sesión de Flask
+            return "{{ nombre_usuario }}"; // Usamos la sintaxis de Jinja para acceder a la variable
+        }
+    </script>
+    <script>
+        function eliminarPaciente(historia_clinica) {
+            if (confirm("¿Estás seguro de que deseas eliminar este paciente?")) {
+                // Enviar una solicitud AJAX al servidor para eliminar el paciente
+                $.ajax({
+                    type: "POST",
+                    url: "/eliminar_paciente",
+                    data: {historia_clinica: historia_clinica},
+                    success: function(response) {
+                        // Si la eliminación fue exitosa, actualiza la tabla
+                        if (response.success) {
+                            location.reload(); // Recargar la página para actualizar los datos
+                        } else {
+                            alert("Error al eliminar el paciente: " + response.message);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error(xhr.responseText);
+                        alert("Error al eliminar el paciente: " + error);
+                    }
+                });
+            }
+        }
+    </script>  
+    <script>
+        function modificarPaciente(historia_clinica) {
+            // Enviar una solicitud AJAX al servidor para obtener los datos del paciente
+            $.ajax({
+                type: "POST",
+                url: "/obtener_paciente",
+                data: {historia_clinica: historia_clinica},
+                success: function(response) {
+                    // Si se reciben los datos del paciente, llenar el formulario con esos datos
+                    if (response.success) {
+                        $('#historia_clinica').val(response.paciente.historia_clinica);
+                        $('#fecha').val(response.paciente.fecha);
+                        $('#edad').val(response.paciente.edad);
+                        $('input[name="genero"][value="' + response.paciente.genero + '"]').prop('checked', true);
+                        $('#nombre').val(response.paciente.nombre);
+                        $('#apellido').val(response.paciente.apellido);
+                        $('#fecha_nacimiento').val(response.paciente.fecha_nacimiento);
+                        $('#dni').val(response.paciente.dni);
+                        $('#telefono').val(response.paciente.telefono);
+                    } else {
+                        alert("Error al obtener los datos del paciente.");
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error(xhr.responseText);
+                    alert("Error al obtener los datos del paciente.");
+                }
+            });
+        }
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Obtener elementos del DOM
+            const menu = document.getElementById("menu");
+            const menuDropdown = document.getElementById("menu-dropdown");
+        
+            // Mostrar el menú desplegable al pasar sobre "Menú"
+            menu.addEventListener("mouseover", function() {
+                menuDropdown.style.display = "block";
+            });
+        
+            // Ocultar el menú desplegable al salir de "Menú"
+            menu.addEventListener("mouseout", function() {
+                menuDropdown.style.display = "none";
+            });
+        });        
+    </script>    
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Obtener elementos del DOM
+            const inputBuscar = document.querySelector("#buscar_hc");
+            const filasTabla = document.querySelectorAll("tbody tr");
+        
+            // Función para manejar la búsqueda
+            function handleBusqueda() {
+                const valorBusqueda = inputBuscar.value.trim().toLowerCase();
+        
+                filasTabla.forEach(function(fila) {
+                    const datosFila = fila.textContent.trim().toLowerCase();
+                    if (datosFila.includes(valorBusqueda)) {
+                        fila.style.display = "";
+                    } else {
+                        fila.style.display = "none";
+                    }
+                });
+            }
+        
+            // Evento de cambio en el campo de búsqueda
+            inputBuscar.addEventListener("input", function() {
+                handleBusqueda();
+            });
+        });        
+    </script>
+    <script>
+        function seleccionarArchivo() {
+            var input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.xlsx';
+            input.onchange = function(event) {
+                var archivo = event.target.files[0];
+                if (archivo) {
+                    // Crear un nuevo FormData y agregar el archivo
+                    var formData = new FormData();
+                    formData.append('archivo', archivo);
+                    
+                    // Enviar el formulario con el archivo seleccionado
+                    fetch('/importar_excel', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            // Redireccionar a la página de administración si la importación fue exitosa
+                            window.location.href = '/administracion';
+                        } else {
+                            // Mostrar un mensaje de error si la importación falló
+                            alert('Error al importar datos desde el archivo Excel');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Error al importar datos desde el archivo Excel');
+                    });
+                }
+            };
+            input.click();
+        }
+    </script>
+    
+</head>
+<body>
+    <div class="menu-bar">
+        <ul>
+            <li id="menu"><a>Menú</a>
+                <ul id="menu-dropdown">
+                    <li class="menu-item">
+                        <a href="#">Pacientes</a>
+                        <ul class="sub-menu">
+                            <li><a href="{{ url_for('administracion') }}">Adultos</a></li>
+                            <li><a href="{{ url_for('administracion_ninos') }}">Niños</a></li>                            
+                        </ul>
+                    </li>
+                    <li class="menu-item"><a href="/cerrar_sesion">Cerrar Sesión</a></li>
+                </ul>
+            </li>
+        </ul>
+        <span id="user-text">{{ nombre_usuario }}</span>
+    </div>      
+    
+<div id="container">
+    <div id="form-container">
+        <h2>Ingreso de Datos de Pacientes</h2>
+        <form method="post" action="{{ url_for('administracion') }}">
+            <label for="historia_clinica">Historia Clínica:</label>
+            <input type="text" id="historia_clinica" name="historia_clinica" required>
+
+            <label for="fecha">Fecha:</label>
+            <input type="text" id="fecha" name="fecha" required>
+
+            <label for="edad">Edad:</label>
+            <input type="number" id="edad" name="edad" required>
+
+            <label for="genero">Género:</label>
+            <div class="radio-container">
+                <input type="radio" id="masculino" name="genero" value="masculino">
+                <label for="masculino">Masculino</label>
+                <input type="radio" id="femenino" name="genero" value="femenino">
+                <label for="femenino">Femenino</label>
+            </div>
+
+            <label for="nombre">Nombre:</label>
+            <input type="text" id="nombre" name="nombre" required>
+
+            <label for="apellido">Apellido:</label>
+            <input type="text" id="apellido" name="apellido" required>
+
+            <label for="fecha_nacimiento">Fecha de Nacimiento:</label>
+            <input type="text" id="fecha_nacimiento" name="fecha_nacimiento" required>
+
+            <label for="dni">DNI:</label>
+            <input type="text" id="dni" name="dni" required>
+
+            <label for="telefono">Teléfono:</label>
+            <input type="text" id="telefono" name="telefono" required>
+
+            <button class="guardar" type="submit" name="submit_button" value="Guardar">Guardar</button>
+
+            </form>
+            <form class="exportF" method="post" action="/exportar_excel">
+                <button class="exportar" type="submit" name="submit_button" value="Exportar">Exportar a Excel</button>
+            </form>
+            <form class="importF" method="post" action="/importar_excel" id="importForm">
+                <button class="importar" type="button" onclick="seleccionarArchivo()">Importar desde Excel</button>
+            </form>
+            
+    </div>
+
+    <div id="table-container">
+        <h2>Datos de Pacientes</h2>
+    
+        <input class="buscar_I" type="text" id="buscar_hc" name="buscar_hc" placeholder="Ingrese dato de Búsqueda">
+          
+        <table>
+            <thead>
+                <tr>
+                    <th>Historia Clínica</th>
+                    <th>Fecha</th>
+                    <th>Edad</th>
+                    <th>Sexo</th>
+                    <th>Nombre</th>
+                    <th>Apellido</th>
+                    <th>Fecha de Nacimiento</th>
+                    <th>DNI</th>
+                    <th>Teléfono</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tbody>
+                    {% for paciente in pacientes|reverse %}
+                    <tr>
+                        <td>{{ paciente.historia_clinica }}</td>
+                        <td>{{ paciente.fecha }}</td>
+                        <td>{{ paciente.edad }}</td>
+                        <td>{{ paciente.genero }}</td>
+                        <td>{{ paciente.nombre }}</td>
+                        <td>{{ paciente.apellido }}</td>
+                        <td>{{ paciente.fecha_nacimiento }}</td>
+                        <td>{{ paciente.dni }}</td>
+                        <td>{{ paciente.telefono }}</td>
+                        <td>
+                            <button class="modificar" type="submit" name="submit_button" value="Modificar" onclick="modificarPaciente('{{ paciente.historia_clinica }}')">Modificar</button>
+                        </td>
+                        <td>
+                            <button class="eliminar" type="submit" name="submit_button" value="Eliminar" onclick="eliminarPaciente('{{ paciente.historia_clinica }}')">Eliminar</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </tbody>            
+        </table>
+    </div>
+</div>
+</body>
+</html>

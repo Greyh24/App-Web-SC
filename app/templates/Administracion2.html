@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - Ingreso de Datos de Pacientes</title>
+    <link rel="stylesheet" href="/static/estilos3.css"> 
+     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        function obtenerNombreUsuario() {
+            return "{{ nombre_usuario }}"; 
+        }
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const menu = document.getElementById("menu");
+            const menuDropdown = document.getElementById("menu-dropdown");
+            menu.addEventListener("mouseover", function() {
+                menuDropdown.style.display = "block";
+            });
+            menu.addEventListener("mouseout", function() {
+                menuDropdown.style.display = "none";
+            });
+        });        
+    </script>    
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const inputBuscar = document.querySelector("#buscar_hc");
+            const filasTabla = document.querySelectorAll("tbody tr");
+            function handleBusqueda() {
+                const valorBusqueda = inputBuscar.value.trim().toLowerCase();
+                filasTabla.forEach(function(fila) {
+                    const datosFila = fila.textContent.trim().toLowerCase();
+                    if (datosFila.includes(valorBusqueda)) {
+                        fila.style.display = "";
+                    } else {
+                        fila.style.display = "none";
+                    }
+                });
+            }
+            inputBuscar.addEventListener("input", function() {
+                handleBusqueda();
+            });
+        });       
+    </script>
+    <script>
+        function eliminarPacienteNiños(historiaClinica) {
+            if (confirm("¿Estás seguro de que deseas eliminar este paciente?")) {
+                $.ajax({
+                    type: 'POST',
+                    url: '/eliminar_paciente_ninos',
+                    data: { historia_clinica: historiaClinica },
+                    success: function(response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            alert('Error al eliminar el paciente: ' + response.message);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error(xhr.responseText);
+                        alert('Error al eliminar el paciente: ' + error);
+                    }
+                });
+            }
+        }        
+    </script>   
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const botonesModificar = document.querySelectorAll(".modificar");
+            botonesModificar.forEach(function(boton) {
+                boton.addEventListener("click", function() {
+                    const fila = this.closest("tr");
+                    const historiaClinica = fila.cells[0].textContent;
+                    const medico = fila.cells[1].textContent;
+                    const especialidad = fila.cells[2].textContent;
+                    const fechaAtencion = fila.cells[3].textContent;
+                    const horaAtencion = fila.cells[4].textContent;
+                    const paciente = fila.cells[5].textContent;
+                    const dni = fila.cells[6].textContent;
+                    const genero = fila.cells[7].textContent;
+                    const edad = fila.cells[8].textContent;
+                    const fechaNacimiento = fila.cells[9].textContent;
+                    const grupoSanguineo = fila.cells[10].textContent;
+                    const rh = fila.cells[11].textContent;
+                    const direccion = fila.cells[12].textContent;
+                    const ocupacion = fila.cells[13].textContent;
+                    const nombrePadre = fila.cells[14].textContent;
+                    const dniPadre = fila.cells[15].textContent;
+                    const telefonoPadre = fila.cells[16].textContent;
+                    const nombreMadre = fila.cells[17].textContent;
+                    const dniMadre = fila.cells[18].textContent;
+                    const telefonoMadre = fila.cells[19].textContent;
+                    const datosApoderado = fila.cells[20].textContent;
+                    const dniApoderado = fila.cells[21].textContent;
+                    const telefonoApoderado = fila.cells[22].textContent;
+                    const vinculo = fila.cells[23].textContent;
+                    const esquemaVacunas = fila.cells[24].textContent;
+                    const otrasVacunas = fila.cells[25].textContent;
+                    const antecedentesPersonales = fila.cells[26].textContent;
+                    const antecedentesFamiliares = fila.cells[27].textContent;
+                    const ramAlergias = fila.cells[28].textContent;
+                    const motivoConsulta = fila.cells[29].textContent;
+                    const formaInicio = fila.cells[30].textContent;
+                    const tiempoEnfermedad = fila.cells[31].textContent;
+                    const signosSintomas = fila.cells[32].textContent;
+                    const frecuenciaCardiaca = fila.cells[33].textContent;
+                    const frecuenciaRespiratoria = fila.cells[34].textContent;
+                    const presionArterial = fila.cells[35].textContent;
+                    const temperatura = fila.cells[36].textContent;
+                    const peso = fila.cells[37].textContent;
+                    const talla = fila.cells[38].textContent;
+                    document.getElementById("historia_clinica").value = historiaClinica;
+                    document.getElementById("medico").value = medico;
+                    document.getElementById("especialidad").value = especialidad;
+                    document.getElementById("fecha_atencion").value = fechaAtencion;
+                    document.getElementById("hora_atencion").value = horaAtencion;
+                    document.getElementById("paciente").value = paciente;
+                    document.getElementById("dni").value = dni;
+                    const generoRadio = document.getElementsByName("genero");
+                    if (genero === "masculino") {
+                        generoRadio[0].checked = true; 
+                    } else if (genero === "femenino") {
+                        generoRadio[1].checked = true; 
+                    }
+                    document.getElementById("edad").value = edad;
+                    document.getElementById("fecha_nacimiento").value = fechaNacimiento;
+                    document.getElementById("grupo_sanguineo").value = grupoSanguineo;
+                    document.getElementById("rh").value = rh;
+                    document.getElementById("direccion").value = direccion;
+                    document.getElementById("ocupacion").value = ocupacion;
+                    document.getElementById("nombre_padre").value = nombrePadre;
+                    document.getElementById("dni_padre").value = dniPadre;
+                    document.getElementById("telefono_padre").value = telefonoPadre;
+                    document.getElementById("nombre_madre").value = nombreMadre;
+                    document.getElementById("dni_madre").value = dniMadre;
+                    document.getElementById("telefono_madre").value = telefonoMadre;
+                    document.getElementById("datos_apoderado").value = datosApoderado;
+                    document.getElementById("dni_apoderado").value = dniApoderado;
+                    document.getElementById("telefono_apoderado").value = telefonoApoderado;
+                    document.getElementById("vinculo").value = vinculo;
+                    const esquemaVacunasArray = esquemaVacunas.split(',');
+                    esquemaVacunasArray.forEach(function(vacuna) {
+                        const checkboxId = vacuna.trim().toLowerCase();
+                        if (document.getElementById(checkboxId)) {
+                            document.getElementById(checkboxId).checked = true;
+                        }
+                    });
+                    const influenzaPedCheckbox = document.getElementById('influenza_ped');
+                    if (esquemaVacunasArray.includes('INFLUENZA PED.')) {
+                        influenzaPedCheckbox.checked = true;
+                    } else {
+                        influenzaPedCheckbox.checked = false;
+                    }
+                    document.getElementById("otros_vacunas").value = otrasVacunas;
+                    document.getElementById("antecedentes_personales").value = antecedentesPersonales;
+                    document.getElementById("antecedentes_familiares").value = antecedentesFamiliares;
+                    document.getElementById("ram_alergias").value = ramAlergias;
+                    document.getElementById("motivo_consulta").value = motivoConsulta;
+                    document.getElementById("forma_inicio").value = formaInicio;
+                    document.getElementById("tiempo_enfermedad").value = tiempoEnfermedad;
+                    document.getElementById("signos_sintomas").value = signosSintomas;
+                    document.getElementById("frecuencia_cardiaca").value = frecuenciaCardiaca;
+                    document.getElementById("frecuencia_respiratoria").value = frecuenciaRespiratoria;
+                    document.getElementById("presion_arterial").value = presionArterial;
+                    document.getElementById("temperatura").value = temperatura;
+                    document.getElementById("peso").value = peso;
+                    document.getElementById("talla").value = talla;
+                });
+            });
+        });
+    </script>
+</head>
+<body>
+    <div class="menu-bar">
+        <ul>
+            <li id="menu"><a>Menú</a>
+                <ul id="menu-dropdown">
+                    <li class="menu-item">
+                        <a href="#">Pacientes</a>
+                        <ul class="sub-menu">
+                            <li><a href="{{ url_for('administracion') }}">Adultos</a></li>
+                            <li><a href="{{ url_for('administracion_ninos') }}">Niños</a></li>                            
+                        </ul>
+                    </li>
+                    <li class="menu-item"><a href="/cerrar_sesion">Cerrar Sesión</a></li>
+                </ul>
+            </li>
+        </ul>
+        <span id="user-text">{{ nombre_usuario }}</span>
+    </div>      
+<div id="container">
+    <div id="form-container">
+        <h2>Ingreso de Datos de Pacientes</h2>
+        <form method="POST" action="/administracion2" enctype="multipart/form-data">
+            <label for="historia_clinica">Historia Clínica:</label>
+            <input type="text" id="historia_clinica" name="historia_clinica" required>
+            <label for="medico">Médico:</label>
+            <input type="text" id="medico" name="medico" required>
+            <label for="especialidad">Especialidad:</label>
+            <input type="text" id="especialidad" name="especialidad" required>
+            <label for="fecha_atencion">Fecha de Atención:</label>
+            <input type="text" id="fecha_atencion" name="fecha_atencion" required>
+            <label for="hora_atencion">Hora de Atención:</label>
+            <input type="text" id="hora_atencion" name="hora_atencion" required>
+            <label for="paciente">Paciente:</label>
+            <input type="text" id="paciente" name="paciente" required>
+            <label for="dni">DNI:</label>
+            <input type="text" id="dni" name="dni" required>
+            <label for="genero">Género:</label>
+            <div class="radio-container">
+                <input type="radio" id="masculino" name="genero" value="masculino">
+                <label for="masculino">Masculino</label>
+                <input type="radio" id="femenino" name="genero" value="femenino">
+                <label for="femenino">Femenino</label>
+            </div>
+            <label for="edad">Edad:</label>
+            <input type="text" id="edad" name="edad" required>
+            <label for="fecha_nacimiento">Fecha de Nacimiento:</label>
+            <input type="text" id="fecha_nacimiento" name="fecha_nacimiento" required>
+            <label for="grupo_sanguineo">Grupo Sanguíneo:</label>
+            <input type="text" id="grupo_sanguineo" name="grupo_sanguineo" required>
+            <label for="rh">Rh:</label>
+            <input type="text" id="rh" name="rh" >
+            <label for="direccion">Dirección:</label>
+            <input type="text" id="direccion" name="direccion" required>
+            <label for="ocupacion">Ocupación:</label>
+            <input type="text" id="ocupacion" name="ocupacion" >
+            <label for="nombre_padre">Nombre del Padre:</label>
+            <input type="text" id="nombre_padre" name="nombre_padre" >
+            <label for="dni_padre">DNI del Padre:</label>
+            <input type="text" id="dni_padre" name="dni_padre" >
+            <label for="telefono_padre">Teléfono del Padre:</label>
+            <input type="text" id="telefono_padre" name="telefono_padre" >
+            <label for="nombre_madre">Nombre de la Madre:</label>
+            <input type="text" id="nombre_madre" name="nombre_madre" >
+            <label for="dni_madre">DNI de la Madre:</label>
+            <input type="text" id="dni_madre" name="dni_madre" >
+            <label for="telefono_madre">Teléfono de la Madre:</label>
+            <input type="text" id="telefono_madre" name="telefono_madre" >
+            <label for="datos_apoderado">Datos del Apoderado:</label>
+            <input type="text" id="datos_apoderado" name="datos_apoderado" >
+            <label for="dni_apoderado">DNI del Apoderado:</label>
+            <input type="text" id="dni_apoderado" name="dni_apoderado" >
+            <label for="telefono_apoderado">Teléfono del Apoderado:</label>
+            <input type="text" id="telefono_apoderado" name="telefono_apoderado" >
+            <label for="vinculo">Vínculo con el Menor:</label>
+            <input type="text" id="vinculo" name="vinculo" >
+            <label for="esquema_vacunas">Esquema de Vacunas:</label>
+            <div class="checkbox-container">
+                <input type="checkbox" id="bcg" name="esquema_vacunas_1" value="BCG">
+                <label for="bcg">BCG</label>
+                <input type="checkbox" id="hvb" name="esquema_vacunas_2" value="HVB">
+                <label for="hvb">HVB</label>
+                <input type="checkbox" id="pentavalente" name="esquema_vacunas_3" value="PENTAVALENTE">
+                <label for="pentavalente">PENTAVALENTE</label>
+                <input type="checkbox" id="antipolio" name="esquema_vacunas_4" value="ANTIPOLIO">
+                <label for="antipolio">ANTIPOLIO</label>
+            </div>
+            <div class="checkbox-container">    
+                <input type="checkbox" id="antineumococica" name="esquema_vacunas_5" value="ANTINEUMOCOCICA">
+                <label for="antineumococica">ANTINEUMOCOCICA</label>
+                <input type="checkbox" id="dt" name="esquema_vacunas_6" value="DT">
+                <label for="dt">DT</label>
+                <input type="checkbox" id="spr" name="esquema_vacunas_7" value="SPR">
+                <label for="spr">SPR</label>
+                <input type="checkbox" id="rotavirus" name="esquema_vacunas_8" value="ROTAVIRUS">
+                <label for="rotavirus">ROTAVIRUS</label>
+            </div>
+            <div class="checkbox-container">    
+                <input type="checkbox" id="influenza_ped" name="esquema_vacunas_9" value="INFLUENZA PED.">
+                <label for="influenza_ped">INFLUENZA PED.</label>
+                <input type="checkbox" id="varicela" name="esquema_vacunas_10" value="VARICELA">
+                <label for="varicela">VARICELA</label>
+                <input type="checkbox" id="dpr" name="esquema_vacunas_11" value="DPR">
+                <label for="dpr">DPR</label>
+                <input type="checkbox" id="apo" name="esquema_vacunas_12" value="APO">
+                <label for="apo">APO</label>
+            </div>
+            <div class="checkbox-container">
+                <input type="checkbox" id="antiamarilica" name="esquema_vacunas_13" value="ANTIAMARILICA">
+                <label for="antiamarilica">ANTIAMARILICA</label>
+            </div>
+            <label for="otros_vacunas">Otras Vacunas:</label>
+            <input type="text" id="otros_vacunas" name="otros_vacunas" >
+            <label for="antecedentes_personales">Antecedentes Personales:</label>
+            <input type="text" id="antecedentes_personales" name="antecedentes_personales" required>
+            <label for="antecedentes_familiares">Antecedentes Familiares:</label>
+            <input type="text" id="antecedentes_familiares" name="antecedentes_familiares" required>
+            <label for="ram_alergias">RAM/Alergias:</label>
+            <input type="text" id="ram_alergias" name="ram_alergias" required>
+            <label for="motivo_consulta">Motivo de la Consulta:</label>
+            <input type="text" id="motivo_consulta" name="motivo_consulta" required>
+            <label for="forma_inicio">Forma de Inicio:</label>
+            <input type="text" id="forma_inicio" name="forma_inicio" required>
+            <label for="tiempo_enfermedad">Tiempo de Enfermedad:</label>
+            <input type="text" id="tiempo_enfermedad" name="tiempo_enfermedad" required>
+            <label for="signos_sintomas">Signos y Síntomas Principales:</label>
+            <input type="text" id="signos_sintomas" name="signos_sintomas" required>
+            <label for="frecuencia_cardiaca">Frecuencia Cardíaca:</label>
+            <input type="text" id="frecuencia_cardiaca" name="frecuencia_cardiaca" required>
+            <label for="frecuencia_respiratoria">Frecuencia Respiratoria:</label>
+            <input type="text" id="frecuencia_respiratoria" name="frecuencia_respiratoria" required>
+            <label for="presion_arterial">Presión Arterial:</label>
+            <input type="text" id="presion_arterial" name="presion_arterial" required>
+            <label for="temperatura">Temperatura:</label>
+            <input type="text" id="temperatura" name="temperatura" required>
+            <label for="peso">Peso:</label>
+            <input type="text" id="peso" name="peso" required>
+            <label for="talla">Talla:</label>
+            <input type="text" id="talla" name="talla" required>
+            <button class="guardar" type="submit" name="save_button" value="Guardar">Guardar</button>
+        </form>
+        <form class="exportF" method="post" action="/exportar_datos_ninos" enctype="multipart/form-data">
+            <button class="exportar" type="submit" name="submit_button" value="Exportar">Exportar a Excel</button>
+        </form>   
+        <form class="importF" method="post" action="/importar_datos_ninos" enctype="multipart/form-data">
+            <input type="file" name="file" accept=".xlsx">
+            <button class="importar" type="submit">Importar Datos</button>
+        </form>
+             
+    </div>
+    <div id="table-container">
+        <h2>Datos de Pacientes</h2>
+        <input class="buscar_I" type="text" id="buscar_hc" name="buscar_hc" placeholder="Ingrese dato de Búsqueda">
+        <table>
+            <thead>
+                <tr>
+                    <th>Historia Clínica</th>
+                    <th>Médico</th>
+                    <th>Especialidad</th>
+                    <th>Fecha de Atención</th>
+                    <th>Hora de Atención</th>
+                    <th>Paciente</th>
+                    <th>DNI</th>
+                    <th>Género</th>
+                    <th>Edad</th>
+                    <th>Fecha de Nacimiento</th>
+                    <th>Grupo Sanguíneo</th>
+                    <th>Rh</th>
+                    <th>Dirección</th>
+                    <th>Ocupación</th>
+                    <th>Nombre del Padre</th>
+                    <th>DNI del Padre</th>
+                    <th>Teléfono del Padre</th>
+                    <th>Nombre de la Madre</th>
+                    <th>DNI de la Madre</th>
+                    <th>Teléfono de la Madre</th>
+                    <th>Datos del Apoderado</th>
+                    <th>DNI del Apoderado</th>
+                    <th>Teléfono del Apoderado</th>
+                    <th>Vínculo con el Menor</th>
+                    <th>Esquema de Vacunas</th>
+                    <th>Otras Vacunas</th>
+                    <th>Antecedentes Personales</th>
+                    <th>Antecedentes Familiares</th>
+                    <th>RAM/Alergias</th>
+                    <th>Motivo de la Consulta</th>
+                    <th>Forma de Inicio</th>
+                    <th>Tiempo de Enfermedad</th>
+                    <th>Signos y Síntomas Principales</th>
+                    <th>Frecuencia Cardíaca</th>
+                    <th>Frecuencia Respiratoria</th>
+                    <th>Presión Arterial</th>
+                    <th>Temperatura</th>
+                    <th>Peso</th>
+                    <th>Talla</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for paciente in pacientes %}
+                <tr>
+                    <td>{{ paciente.historia_clinica }}</td>
+                    <td>{{ paciente.medico }}</td>
+                    <td>{{ paciente.especialidad }}</td>
+                    <td>{{ paciente.fecha_atencion }}</td>
+                    <td>{{ paciente.hora_atencion }}</td>
+                    <td>{{ paciente.paciente }}</td>
+                    <td>{{ paciente.dni }}</td>
+                    <td>{{ paciente.genero }}</td>
+                    <td>{{ paciente.edad }}</td>
+                    <td>{{ paciente.fecha_nacimiento }}</td>
+                    <td>{{ paciente.grupo_sanguineo }}</td>
+                    <td>{{ paciente.rh }}</td>
+                    <td>{{ paciente.direccion }}</td>
+                    <td>{{ paciente.ocupacion }}</td>
+                    <td>{{ paciente.nombre_padre }}</td>
+                    <td>{{ paciente.dni_padre }}</td>
+                    <td>{{ paciente.telefono_padre }}</td>
+                    <td>{{ paciente.nombre_madre }}</td>
+                    <td>{{ paciente.dni_madre }}</td>
+                    <td>{{ paciente.telefono_madre }}</td>
+                    <td>{{ paciente.datos_apoderado }}</td>
+                    <td>{{ paciente.dni_apoderado }}</td>
+                    <td>{{ paciente.telefono_apoderado }}</td>
+                    <td>{{ paciente.vinculo }}</td>
+                    <td>{{ paciente.esquema_vacunas }}</td>
+                    <td>{{ paciente.otros_vacunas }}</td>
+                    <td>{{ paciente.antecedentes_personales }}</td>
+                    <td>{{ paciente.antecedentes_familiares }}</td>
+                    <td>{{ paciente.ram_alergias }}</td>
+                    <td>{{ paciente.motivo_consulta }}</td>
+                    <td>{{ paciente.forma_inicio }}</td>
+                    <td>{{ paciente.tiempo_enfermedad }}</td>
+                    <td>{{ paciente.signos_sintomas }}</td>
+                    <td>{{ paciente.frecuencia_cardiaca }}</td>
+                    <td>{{ paciente.frecuencia_respiratoria }}</td>
+                    <td>{{ paciente.presion_arterial }}</td>
+                    <td>{{ paciente.temperatura }}</td>
+                    <td>{{ paciente.peso }}</td>
+                    <td>{{ paciente.talla }}</td>
+                    <td>
+                        <button class="modificar" type="button">Modificar</button>
+                    </td>                    
+                    <td>
+                        <button class="eliminar" type="button" onclick="eliminarPacienteNiños('{{ paciente.historia_clinica }}')">Eliminar</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>        
+        </table>
+    </div>
+</div>
+</body>
+</html>
