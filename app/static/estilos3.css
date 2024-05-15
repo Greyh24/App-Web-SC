@@ -14,6 +14,17 @@ body {
     padding: 20px;
     margin-top: 10px;
 }
+#chat{
+    margin: auto;
+    display: block;
+    unicode-bidi: isolate;
+    width: 390px;
+    margin-top: 50px;
+}
+#message_form{
+    text-align: justify;
+    width: 323px;
+}
 #form-container,
 #table-container {
     margin-top: 40px;

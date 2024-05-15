@@ -14,14 +14,16 @@ body {
     padding: 20px;
     margin-top: 40px;
 }
-form{
-    background: snow;
+#chat{
+    margin: auto;
+    display: block;
+    unicode-bidi: isolate;
+    width: 390px;
     margin-top: 50px;
-    min-height: 515px;
-    border-radius: 20px;
+}
+#message_input{
     text-align: justify;
-    padding: 20px;
-    overflow-y: scroll;
+    width: 323px;
 }
 #form-container,
 #table-container {

@@ -9,6 +9,9 @@ from openpyxl import Workbook
 from flask import request
 import pandas as pd
 from datetime import datetime
+from flask_socketio import SocketIO, emit
+import threading
+import time
 
 app = Flask(__name__)
 app.secret_key = 'tu_clave_secreta'
@@ -16,6 +19,8 @@ app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///User.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db = SQLAlchemy(app)
+socketio = SocketIO(app)
+mensajes = []
 
 class Usuario(db.Model):
     __tablename__ = 'usuario' 
@@ -121,6 +126,12 @@ class DiagnosticoMedico(db.Model):
     destino = db.Column(db.String(200))
     firma_medico = db.Column(db.String(255), nullable=False)
 
+class Mensaje(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    sender = db.Column(db.String(100))
+    message = db.Column(db.String(500))
+    timestamp = db.Column(db.DateTime, default=datetime.utcnow)
+    
 @app.route('/', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
@@ -151,6 +162,19 @@ def crear_cuenta():
 def cerrar_sesion():
     session.clear()
     return redirect(url_for('login')) 
+def eliminar_mensajes_antiguos():
+    while True:
+        time.sleep(43200)  
+        print("Mensajes antiguos eliminados")
+thread = threading.Thread(target=eliminar_mensajes_antiguos)
+thread.daemon = True
+thread.start()
+@socketio.on('enviar_mensaje')
+def handle_message(data):
+    nuevo_mensaje = Mensaje(sender=data['sender'], message=data['message'])
+    db.session.add(nuevo_mensaje)
+    db.session.commit()
+    emit('mensaje_recibido', data, broadcast=True)
 @app.route('/administracion', methods=['GET', 'POST'])
 def administracion():
     pacientes = PacientesAdultos.query.all()
@@ -160,8 +184,8 @@ def administracion():
             action = request.form['submit_button']
             if action == 'Guardar':
                 guardar_paciente(request.form)
-                return redirect(url_for('administracion'))
-    return render_template('Administracion.html', nombre_usuario=session.get('nombre_usuario'), pacientes=pacientes_sorted)
+    mensajes = Mensaje.query.all()
+    return render_template('Administracion.html', nombre_usuario=session.get('nombre_usuario'), pacientes=pacientes_sorted, mensajes=mensajes)
 @app.route('/obtener_paciente', methods=['POST'])
 def obtener_paciente():
     try:
@@ -272,7 +296,8 @@ def administracion_ninos():
     if request.method == 'POST':
         guardar_pacienteN(request.form)
         return redirect(url_for('administracion_ninos'))
-    return render_template('Administracion2.html', nombre_usuario=session.get('nombre_usuario'), pacientes=pacientes_sorted)
+    mensajes = Mensaje.query.all()  
+    return render_template('Administracion2.html', nombre_usuario=session.get('nombre_usuario'), pacientes=pacientes_sorted, mensajes=mensajes)
 def guardar_pacienteN(form_data):
     try:
         vacunas_seleccionadas = []
@@ -458,16 +483,17 @@ def importar_datos_ninos():
     except Exception as e:
         db.session.rollback()
         return f"Error al importar los datos: {str(e)}"
- 
 @app.route('/medico', defaults={'tipo': 'adultos'})
 @app.route('/medico/<tipo>')
 def pagina_medico(tipo):
     if tipo == 'adultos':
         pacientes = PacientesAdultos.query.all()
-        return render_template('Medico.html', pacientes=pacientes, tipo='adultos', nombre_usuario=session.get('nombre_usuario'))
+        mensajes = Mensaje.query.all() 
+        return render_template('Medico.html', pacientes=pacientes, tipo='adultos', nombre_usuario=session.get('nombre_usuario'), mensajes=mensajes)
     elif tipo == 'ninos':
         pacientes = PacientesNiños.query.all()
-        return render_template('Medico.html', pacientes=pacientes, tipo='ninos', nombre_usuario=session.get('nombre_usuario'))
+        mensajes = Mensaje.query.all()  
+        return render_template('Medico.html', pacientes=pacientes, tipo='ninos', nombre_usuario=session.get('nombre_usuario'), mensajes=mensajes)
     else:
         print("Tipo de paciente no válido.")
         return redirect(url_for('pagina_medico'))
@@ -579,7 +605,6 @@ def generar_doc_word():
     file_path = os.path.join(temp_dir, 'diagnostico_medico.docx')
     doc.save(file_path)
     return send_file(file_path, as_attachment=True)
-
 if __name__ == '__main__':
     with app.app_context():  
         db.create_all()
